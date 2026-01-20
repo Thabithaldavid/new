@@ -1,0 +1,80 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+*{
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body{
+    background: linear-gradient(135deg,#1e3c72,#2a5298);
+    margin:0;
+    padding:0;
+}
+
+/* container */
+.card{
+    width:420px;
+    margin:60px auto;
+    background:white;
+    border-radius:16px;
+    padding:25px;
+    box-shadow:0 15px 40px rgba(0,0,0,0.3);
+    animation: fadeIn 0.6s ease;
+}
+
+@keyframes fadeIn{
+    from{opacity:0; transform:translateY(20px)}
+    to{opacity:1; transform:translateY(0)}
+}
+
+h2{
+    text-align:center;
+    color:#1e3c72;
+    font-weight:700;
+}
+
+label{
+    font-weight:600;
+    margin-top:10px;
+    display:block;
+}
+
+input, select{
+    width:100%;
+    padding:10px;
+    border-radius:10px;
+    border:1px solid #ccc;
+    margin-top:6px;
+    font-size:15px;
+}
+
+input:focus{
+    outline:none;
+    border-color:#1e3c72;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin-top:15px;
+    border:none;
+    border-radius:12px;
+    font-size:16px;
+    font-weight:600;
+    background:#1e3c72;
+    color:white;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:translateY(-2px);
+    box-shadow:0 10px 20px rgba(0,0,0,0.3);
+}
+
+.success{
+    text-align:center;
+    color:green;
+    font-weight:600;
+    margin-top:15px;
+}

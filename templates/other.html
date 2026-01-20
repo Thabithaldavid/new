@@ -1,0 +1,38 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<title>Other Users</title>
+<style>
+body{
+    margin:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    background:#dde1e7;
+    font-family:'Segoe UI',sans-serif;
+}
+.box{
+    background:white;
+    padding:40px;
+    border-radius:15px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.3);
+}
+</style>
+</head>
+<body>
+<h2 id="welcome"></h2>
+
+<script>
+let user = localStorage.getItem("username");
+document.getElementById("welcome").innerText =
+    "Welcome to New Marketing, " + user;
+</script>
+
+<div class="box">
+    <h2>Welcome to New Marketing</h2>
+    <p>Limited access user</p>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,210 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Owner Dashboard | New Marketing</title>
+
+<link rel="stylesheet" href="/static/css/main.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{
+    margin:0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#1e3c72,#2a5298);
+    color:#333;
+}
+
+.dashboard{
+    display:flex;
+    height:100vh;
+}
+
+/* SIDEBAR */
+.sidebar{
+    width:230px;
+    background:rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+}
+
+.sidebar h2{
+    color:white;
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.sidebar button{
+    background:rgba(255,255,255,0.25);
+    border:none;
+    padding:12px;
+    color:white;
+    border-radius:10px;
+    font-size:15px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.sidebar button:hover{
+    transform:scale(1.05);
+    box-shadow:0 8px 20px rgba(0,0,0,0.3);
+    background:white;
+    color:#1e3c72;
+}
+
+/* CONTENT */
+.content{
+    flex:1;
+    padding:25px;
+    background:#f4f6fb;
+    overflow-y:auto;
+}
+
+.section{
+    display:none;
+    animation: fade 0.5s ease;
+}
+
+.section.active{
+    display:block;
+}
+
+.card{
+    background:white;
+    border-radius:15px;
+    padding:20px;
+    margin-bottom:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+
+.card h3{
+    margin-top:0;
+    color:#1e3c72;
+}
+
+/* TABLE */
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:10px;
+    text-align:center;
+    border-bottom:1px solid #ddd;
+}
+
+th{
+    background:#1e3c72;
+    color:white;
+}
+
+tr:hover{
+    background:#eef3ff;
+    cursor:pointer;
+}
+
+/* WORKER LIST */
+.worker{
+    padding:10px;
+    border-radius:8px;
+    background:#eef3ff;
+    margin-bottom:10px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.worker:hover{
+    background:#1e3c72;
+    color:white;
+    transform:translateX(5px);
+}
+
+/* ANIMATION */
+@keyframes fade{
+    from{opacity:0; transform:translateY(10px)}
+    to{opacity:1; transform:translateY(0)}
+}
+</style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>Owner Panel</h2>
+    <button onclick="showSection('notifications')">🔔 Notifications</button>
+    <button onclick="showSection('workers')">👷 Workers</button>
+    <button onclick="showSection('stock')">📦 Stock</button>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+<!-- NOTIFICATIONS -->
+<div id="notifications" class="section active">
+    <div class="card">
+        <h3>Order Notifications</h3>
+        <table id="orderTable">
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Worker</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- WORKERS -->
+<div id="workers" class="section">
+    <div class="card">
+        <h3>Workers</h3>
+        <div class="worker" onclick="filterWorker('Ravi')">Ravi</div>
+        <div class="worker" onclick="filterWorker('Mani')">Mani</div>
+        <div class="worker" onclick="filterWorker('Suresh')">Suresh</div>
+        <div class="worker" onclick="filterWorker('Kumar')">Kumar</div>
+    </div>
+</div>
+
+<!-- STOCK -->
+<div id="stock" class="section">
+    <div class="card">
+        <h3>Stock Details</h3>
+        <table>
+            <tr><th>Product</th><th>Available Qty</th></tr>
+            <tr><td>Cement</td><td>120</td></tr>
+            <tr><td>Bricks</td><td>500</td></tr>
+        </table>
+    </div>
+</div>
+
+<!-- CHART -->
+<div class="card">
+    <h3>Daily / Monthly Orders</h3>
+    <canvas id="chart"></canvas>
+</div>
+
+</div>
+</div>
+
+<script src="/static/js/owner.js"></script>
+
+<script>
+function showSection(id){
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+</script>
+
+</body>
+</html>
