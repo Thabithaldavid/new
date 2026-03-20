@@ -3,16 +3,88 @@
 <head>
 <title>{{ role }} Login</title>
 <link rel="stylesheet" href="/static/css/main.css">
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #87CEEB 0%, #FFB6C1 50%, #FFFFFF 100%);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    position: relative;
+    z-index: 10;
+  }
+
+  @supports (filter: drop-shadow(0 0 0 rgba(0,0,0,0))) {
+    .card {
+      filter: drop-shadow(-3px -3px 8px rgba(255,255,255,0.8)) 
+              drop-shadow(3px 3px 8px rgba(100,100,100,0.3));
+    }
+  }
+
+  .password-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin: 15px 0;
+  }
+
+  .password-field input {
+    flex: 1;
+    padding: 10px;
+    padding-right: 40px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 14px;
+  }
+
+  .password-toggle {
+    position: absolute;
+    right: 12px;
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: #666;
+    padding: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .password-toggle:hover {
+    color: #333;
+  }
+
+  .card {
+    position: relative;
+    z-index: 10;
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    border-radius: 20px;
+  }
+</style>
 </head>
 <body class="center">
 
 <div class="card">
   <h2>{{ role }} Login</h2>
 
-  <input placeholder="Username">
+  <input id="username" placeholder="Username" type="text">
 
-  <input type="password" id="pwd" placeholder="Password">
-  <button onclick="toggle()">👁 Show / Hide</button>
+  <div class="password-field">
+    <input type="password" id="pwd" placeholder="Password">
+    <button class="password-toggle" type="button" onclick="togglePassword()">👁</button>
+  </div>
 
   <button class="btn" onclick="login()">Login</button>
 </div>

@@ -1,16 +1,60 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<link rel="stylesheet" href="/static/css/style.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <title>New Marketing — Order & Stock Management</title>
+    <style>
+        body{margin:0;font-family: 'Segoe UI', Tahoma, Arial, sans-serif;background-image: linear-gradient(180deg, rgba(23,63,107,0.55) 0%, rgba(42,82,152,0.55) 60%), url("{{ url_for('static', filename='img/background.jpg') }}");background-size:cover;background-position:center;background-repeat:no-repeat;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh}
+        .hero{max-width:960px;width:92%;padding:36px 48px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02));box-shadow:0 20px 50px rgba(10,25,50,0.45);border:1px solid rgba(255,255,255,0.04);}
+        .hero .top-logo{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:8px}
+        .hero .top-logo img{height:92px;width:auto}
+        .hero .tagline-small{color:#ffd166;font-weight:700;font-size:14px}
+        .main-title{font-size:48px;margin:6px 0 6px 0;letter-spacing:-1px;color:#fff;font-weight:900;text-transform:none;display:block}
+        .main-title .accent{color:#ffd166}
+        /* clipart-like embellish */
+        .main-title:before{content:'🎯';margin-right:10px;font-size:30px;display:inline-block;vertical-align:middle}
+        .lead{color:#d7e6ff;margin:12px 0 22px 0;font-size:15px}
+        .actions{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+        .btn{display:inline-block;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:700;color:#173f6b;background:#fff;border:0;box-shadow:0 6px 18px rgba(0,0,0,0.12);transition:transform .12s ease,box-shadow .12s ease}
+        .btn.secondary{background:transparent;color:#fff;border:1px solid rgba(255,255,255,0.15)}
+        .btn:hover{transform:translateY(-3px);box-shadow:0 18px 36px rgba(0,0,0,0.18)}
+        @media (max-width:720px){.main-title{font-size:28px}.actions{flex-direction:column}}
+    </style>
 </head>
-<body class="center royal">
+<body>
 
-<h1>Welcome to <span>New Marketing</span></h1>
+    <main class="hero" role="main">
+<div class="top-logo" 
+     style="display:flex;flex-direction:row;gap:14px;align-items:center;justify-content:center;margin-bottom:20px;">
 
-<div class="card">
-    <a href="/login/owner" class="btn">Owner Login</a>
-    <a href="/login/worker" class="btn">Worker Login</a>
+  <img src="/static/img/logo.png" alt="New Marketing logo" style="height:104px" />
+
+  <div style="display:flex;flex-direction:column;align-items:flex-start;">
+    
+    <!-- Company Name -->
+    <div style="color:white;font-weight:800;font-size:26px;">
+      New Marketing
+    </div>
+
+    <!-- Tagline -->
+    <div style="color:#ffd166;font-weight:800;font-size:13px;margin-top:4px;">
+      Low budget, high quality
+    </div>
+
+  </div>
+
 </div>
+
+    <h1 class="main-title" style="text-align:center;display:block;">Welcome to <span class="accent">New Marketing</span></h1>
+
+        <div class="actions">
+            <a href="/login/owner" class="btn">👤 Owner Login</a>
+            <a href="/login/worker" class="btn secondary">👷 Worker Login</a>
+            <a href="/login/customer" class="btn secondary">🛒 Customer Login</a>
+        </div>
+    </main>
 
 </body>
 </html>

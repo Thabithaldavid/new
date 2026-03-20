@@ -11,24 +11,30 @@
 body{
     margin:0;
     font-family: 'Segoe UI', sans-serif;
-    background: linear-gradient(135deg,#1e3c72,#2a5298);
+    background: linear-gradient(135deg, #87CEEB 0%, #FFB6C1 50%, #FFFFFF 100%);
     color:#333;
+    position: relative;
+    overflow-x: hidden;
+    min-height: 100vh;
 }
 
 .dashboard{
     display:flex;
     height:100vh;
+    position: relative;
+    z-index: 10;
 }
 
 /* SIDEBAR */
 .sidebar{
     width:230px;
-    background:rgba(255,255,255,0.15);
+    background:rgba(20, 30, 80, 0.85);
     backdrop-filter: blur(10px);
     padding:20px;
     display:flex;
     flex-direction:column;
     gap:15px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
 }
 
 .sidebar h2{
@@ -59,8 +65,11 @@ body{
 .content{
     flex:1;
     padding:25px;
-    background:#f4f6fb;
+    background:rgba(255, 255, 255, 0.95);
     overflow-y:auto;
+    overflow-x:hidden;
+    position: relative;
+    z-index: 10;
 }
 
 .section{
@@ -77,7 +86,18 @@ body{
     border-radius:15px;
     padding:20px;
     margin-bottom:20px;
-    box-shadow:0 10px 25px rgba(0,0,0,0.1);
+    box-shadow: -3px -3px 8px rgba(255,255,255,0.8), 3px 3px 8px rgba(100,100,100,0.3);
+    width:100%;
+    box-sizing: border-box;
+    overflow:visible;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.card:hover {
+    box-shadow: -5px -5px 15px rgba(255,255,255,0.9), 5px 5px 15px rgba(50,50,50,0.4), inset -2px -2px 5px rgba(255,255,255,0.6), inset 2px 2px 5px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
 }
 
 .card h3{
@@ -86,15 +106,129 @@ body{
 }
 
 /* TABLE */
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto; /* allow horizontal scrolling when table is wider than container */
+    border-radius: 8px;
+    border: 2px solid #1e3c72;
+    padding: 6px 8px;
+    box-sizing: border-box;
+    background: #f9f9f9;
+    position: relative;
+}
+
+/* Stock table should fit the card — override wide min-width */
+.stock-wrapper {
+    width: 100%;
+    overflow: visible;
+}
+.stock-wrapper table {
+    min-width: 0 !important;
+    width: 100% !important;
+}
+.stock-wrapper th, .stock-wrapper td {
+    white-space: normal;
+}
+
 table{
-    width:100%;
+    width: 100%;
+    min-width: 1400px; /* force horizontal scroll on smaller viewports */
     border-collapse:collapse;
+    margin:0;
 }
 
 th,td{
-    padding:10px;
+    padding:10px 8px;
     text-align:center;
     border-bottom:1px solid #ddd;
+    font-size:13px;
+    white-space:nowrap;
+}
+
+th:first-child, td:first-child {
+    text-align:left;
+    width:8%;
+}
+
+th:nth-child(2), td:nth-child(2) {
+    text-align:left;
+    width:7%;
+}
+
+th:nth-child(3), td:nth-child(3) {
+    text-align:center;
+    width:5%;
+}
+
+th:nth-child(4), td:nth-child(4) {
+    text-align:left;
+    width:7%;
+}
+
+th:nth-child(5), td:nth-child(5) {
+    text-align:center;
+    width:6%;
+}
+
+th:nth-child(6), td:nth-child(6) {
+    text-align:center;
+    width:5%;
+}
+
+th:nth-child(7), td:nth-child(7) {
+    text-align:center;
+    width:5%;
+}
+
+th:nth-child(8), td:nth-child(8) {
+    text-align:center;
+    width:5%;
+}
+
+th:nth-child(9), td:nth-child(9) {
+    text-align:center;
+    width:7%;
+}
+
+th:nth-child(10), td:nth-child(10) {
+    text-align:center;
+    width:7%;
+}
+
+th:nth-child(11), td:nth-child(11) {
+    text-align:center;
+    width:7%;
+}
+
+/* Contact column: allow wrapping and show full contact info */
+th:nth-child(12), td:nth-child(12) {
+    text-align:left;
+    width:12%;
+    white-space:normal;
+    overflow-wrap: anywhere;
+    word-break:break-word;
+}
+
+/* Status column: allow full text (e.g., Delivered) */
+th:nth-child(13), td:nth-child(13) {
+    text-align:center;
+    width:8%;
+    white-space:normal;
+}
+
+th:nth-child(14), td:nth-child(14) {
+    text-align:center;
+    width:9%;
+    position: sticky;
+    right: 0;
+    background: white;
+    z-index: 10;
+}
+
+th:nth-child(14) {
+    background: #1e3c72;
+    color: white;
+    z-index: 11;
 }
 
 th{
@@ -105,6 +239,59 @@ th{
 tr:hover{
     background:#eef3ff;
     cursor:pointer;
+}
+
+.actions button {
+    margin: 2px 1px;
+    padding: 6px 8px;
+    border: none;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: 0.3s;
+    color: white;
+    font-weight: 600;
+    min-width: 70px;
+}
+
+/* Toggle buttons for delivery/pending views */
+.toggle-btn {
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: none;
+    background: #ddd;
+    color: #333;
+    cursor: pointer;
+    font-weight: 600;
+}
+.toggle-btn.active {
+    background: #1e3c72;
+    color: white;
+}
+
+.btn-pending {
+    background: #ffc107;
+}
+
+.btn-pending:hover {
+    background: #ff9800;
+}
+
+.btn-delivered {
+    background: #4caf50;
+}
+
+.btn-delivered:hover {
+    background: #45a049;
+}
+
+/* Action button selected/inactive visuals */
+.actions button.selected {
+    box-shadow: 0 0 0 3px rgba(30,60,114,0.12);
+    transform: translateY(-1px);
+}
+.actions button.inactive {
+    opacity: 0.55;
 }
 
 /* WORKER LIST */
@@ -128,6 +315,71 @@ tr:hover{
     from{opacity:0; transform:translateY(10px)}
     to{opacity:1; transform:translateY(0)}
 }
+
+/* FEEDBACK STYLES */
+.feedback-card {
+    background: #f8f9fa;
+    border-left: 5px solid #ffc107;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    transition: 0.3s;
+}
+
+.feedback-card:hover {
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    transform: translateY(-2px);
+}
+
+.feedback-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-weight: bold;
+    color: #1e3c72;
+}
+
+.feedback-rating {
+    font-size: 18px;
+    color: #ffc107;
+    letter-spacing: 2px;
+}
+
+.feedback-customer {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 8px;
+}
+
+.feedback-order-id {
+    font-size: 12px;
+    color: #999;
+    margin-bottom: 8px;
+}
+
+.feedback-comments {
+    background: white;
+    padding: 10px;
+    border-radius: 5px;
+    border-left: 3px solid #6c757d;
+    font-style: italic;
+    color: #555;
+    margin-bottom: 8px;
+}
+
+.feedback-date {
+    font-size: 12px;
+    color: #999;
+    text-align: right;
+}
+
+.no-feedback {
+    text-align: center;
+    color: #999;
+    padding: 30px;
+}
 </style>
 </head>
 
@@ -141,6 +393,8 @@ tr:hover{
     <button onclick="showSection('notifications')">🔔 Notifications</button>
     <button onclick="showSection('workers')">👷 Workers</button>
     <button onclick="showSection('stock')">📦 Stock</button>
+    <button onclick="showSection('delivery')">🚚 Delivery Status</button>
+    <button onclick="showSection('feedback')">⭐ Customer Feedback</button>
 </div>
 
 <!-- CONTENT -->
@@ -148,20 +402,51 @@ tr:hover{
 
 <!-- NOTIFICATIONS -->
 <div id="notifications" class="section active">
-    <div class="card">
-        <h3>Order Notifications</h3>
-        <table id="orderTable">
-            <thead>
-                <tr>
-                    <th>Customer</th>
-                    <th>Product</th>
-                    <th>Qty</th>
-                    <th>Worker</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody></tbody>
-        </table>
+    {% if low_stock_alerts and low_stock_alerts|length > 0 %}
+    <div class="card" style="background:#fff3cd; border-left:6px solid #ff9800; color:#856404; margin-bottom:18px;">
+        <h3 style="margin:0 0 10px 0; color:#856404;">⚠️ Low Stock Alert</h3>
+        <ul style="margin:0; padding-left:18px;">
+            {% for item in low_stock_alerts %}
+            <li style="margin-bottom:8px; font-size:15px;">
+                <strong>{{ item.product|upper }}</strong> ({{ item.size }}L)
+                <ul style="margin:2px 0 2px 18px; font-size:14px; color:#333;">
+                    <li>Brand: <b>{{ item.brand }}</b></li>
+                    <li>Color: <b>{{ item.color }}</b></li>
+                    <li>Layers: <b>{{ item.layers }}</b></li>
+                    <li>Unit Price: <b>₹{{ item.unit_price }}</b></li>
+                    <li>Quantity Left: <span style="color:#d9534f; font-weight:bold;">{{ item.quantity }}</span></li>
+                </ul>
+            </li>
+            {% endfor %}
+        </ul>
+        <div style="font-size:13px; color:#856404; margin-top:6px;">Please restock these items soon.</div>
+    </div>
+    {% endif %}
+    <div class="card" style="overflow:visible; margin-bottom:20px;">
+        <h3 style="margin:0 0 15px 0;">Order Notifications</h3>
+        <div class="table-wrapper">
+            <table id="orderTable" style="margin:0; border-radius:0;">
+                <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Product</th>
+                                <th>Qty</th>
+                                <th>Worker</th>
+                                <th>Brand</th>
+                                <th>Layers</th>
+                                <th>Colour</th>
+                                <th>Size</th>
+                                <th>Unit Price</th>
+                                <th>Total Price</th>
+                                <th>Date</th>
+                                <th>Contact</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
     </div>
 </div>
 
@@ -179,18 +464,149 @@ tr:hover{
 <!-- STOCK -->
 <div id="stock" class="section">
     <div class="card">
+        <h3>Add Product</h3>
+        <form id="productForm" style="display: flex; flex-direction: column; gap: 15px;">
+            <div style="display: flex; gap: 10px;">
+                <div style="flex: 1;">
+                    <label for="product">Product:</label>
+                    <select id="product" required style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ddd;">
+                        <option value="">Select Product</option>
+                        <option value="blow-mold">Blow Mold</option>
+                        <option value="roto-mold">Roto Mold</option>
+                        <option value="underground-tank">Underground Tank</option>
+                        <option value="septic-tank">Septic Tank</option>
+                        <option value="loft-tank">Loft Tank</option>
+                        <option value="capsule-tank">Capsule Tank</option>
+                    </select>
+                </div>
+                <div style="flex: 1;">
+                    <label for="brand">Brand:</label>
+                    <select id="brand" required style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ddd;">
+                        <option value="">Select Brand</option>
+                        <option value="leo-plast">Leo Plast</option>
+                        <option value="water-tank">Water Tank</option>
+                        <option value="aqua">Aqua</option>
+                        <option value="avatar">Avatar</option>
+                        <option value="kaveri">Kaveri</option>
+                        <option value="supreme">Supreme</option>
+                        <option value="spider">Spider</option>
+                        <option value="ocean">Ocean</option>
+                        <option value="alwin">Alwin</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <div style="flex: 1;" id="layersContainer" style="display: none;">
+                    <label for="layers">Layers:</label>
+                    <select id="layers" style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ddd;">
+                        <option value="">Select Layers</option>
+                    </select>
+                </div>
+                <div style="flex: 1;">
+                    <label for="color">Colour:</label>
+                    <select id="color" required style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ddd;">
+                        <option value="">Select Colour</option>
+                        <option value="black">Black</option>
+                        <option value="blue">Blue</option>
+                        <option value="white">White</option>
+                        <option value="yellow">Yellow</option>
+                        <option value="green">Green</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <div style="flex: 1;">
+                    <label for="size">Size (Litres):</label>
+                    <select id="size" required style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ddd;">
+                        <option value="">Select Size</option>
+                        <option value="300">300L</option>
+                        <option value="500">500L</option>
+                        <option value="750">750L</option>
+                        <option value="1000">1000L</option>
+                        <option value="1500">1500L</option>
+                        <option value="2000">2000L</option>
+                        <option value="3000">3000L</option>
+                        <option value="5000">5000L</option>
+                        <option value="10000">10000L</option>
+                        <option value="20000">20000L</option>
+                    </select>
+                </div>
+                <div style="flex: 1;">
+                    <label for="quantity">Quantity:</label>
+                    <input type="number" id="quantity" required min="1" style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ddd;">
+                </div>
+            </div>
+
+            <div style="display:flex;gap:10px;">
+                <div style="flex:1;">
+                    <label for="unitPrice">Unit Price (₹)</label>
+                    <input type="text" id="unitPrice" readonly style="width:100%;padding:10px;border-radius:5px;border:1px solid #ddd;background:#f8f8f8;">
+                </div>
+                <div style="flex:1;">
+                    <label for="totalPrice">Total Price (₹)</label>
+                    <input type="text" id="totalPrice" readonly style="width:100%;padding:10px;border-radius:5px;border:1px solid #ddd;background:#f8f8f8;">
+                </div>
+            </div>
+
+            <button type="submit" style="padding: 10px; background: #1e3c72; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">Add Product</button>
+        </form>
+    </div>
+
+    <div class="card">
         <h3>Stock Details</h3>
-        <table>
-            <tr><th>Product</th><th>Available Qty</th></tr>
-            <tr><td>Cement</td><td>120</td></tr>
-            <tr><td>Bricks</td><td>500</td></tr>
-        </table>
+        <div class="stock-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Brand</th>
+                        <th>Colour</th>
+                        <th>Layers</th>
+                        <th>Size</th>
+                        <th>Unit Price (₹)</th>
+                        <th>Total (₹)</th>
+                        <th>Available Qty</th>
+                    </tr>
+                </thead>
+                <tbody id="stockTable">
+                    <tr><td>BLOW MOLD</td><td>LEO PLAST</td><td>BLUE</td><td>3</td><td>500L</td><td>3,700</td><td>3,70,000</td><td>100</td></tr>
+                    <tr><td>ROTO MOLD</td><td>WATER TANK</td><td>BLACK</td><td>2</td><td>1000L</td><td>8,800</td><td>1,40,800</td><td>16</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- DELIVERY STATUS -->
+<div id="delivery" class="section">
+    <div class="card">
+        <h3>Delivery Status</h3>
+        <p style="font-size:18px;">Delivered products: <strong>{{ delivered_count }}</strong></p>
+        <p style="font-size:18px;">Pending orders: <strong>{{ pending_count }}</strong></p>
+    </div>
+</div>
+
+<!-- CUSTOMER FEEDBACK -->
+<div id="feedback" class="section">
+    <div class="card">
+        <h3>⭐ Customer Feedback</h3>
+        <div id="feedbackContainer" style="display:grid; gap:15px;">
+            <p style="color:#666; text-align:center;">Loading feedback...</p>
+        </div>
     </div>
 </div>
 
 <!-- CHART -->
 <div class="card">
-    <h3>Daily / Monthly Orders</h3>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+        <h3 style="margin:0;">📊 Orders Analytics</h3>
+        <div style="display:flex; gap:10px;">
+            <button onclick="switchChartView('daily')" id="dailyBtn" style="padding:8px 15px; border:none; border-radius:5px; background:#1e3c72; color:white; cursor:pointer; font-weight:bold;">Daily</button>
+            <button onclick="switchChartView('monthly')" id="monthlyBtn" style="padding:8px 15px; border:none; border-radius:5px; background:#ddd; color:#333; cursor:pointer;">Monthly</button>
+        </div>
+    </div>
     <canvas id="chart"></canvas>
 </div>
 
@@ -203,6 +619,247 @@ tr:hover{
 function showSection(id){
     document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
+    
+    // Load feedback when feedback section is shown
+    if(id === 'feedback') {
+        loadFeedback();
+    }
+}
+
+async function loadFeedback() {
+    try {
+        // Fetch all orders
+        const response = await fetch('/owner/get_orders');
+        const orders = await response.json();
+        
+        // Filter orders with feedback
+        const feedbackOrders = orders.filter(order => order.feedback);
+        
+        const container = document.getElementById('feedbackContainer');
+        
+        if (feedbackOrders.length === 0) {
+            container.innerHTML = '<div class="no-feedback">📭 No feedback received yet</div>';
+            return;
+        }
+        
+        // Build feedback cards
+        let html = '';
+        feedbackOrders.forEach(order => {
+            const feedback = order.feedback;
+            const stars = '⭐'.repeat(feedback.rating) + '☆'.repeat(5 - feedback.rating);
+            const submitDate = new Date(feedback.submitted_at).toLocaleDateString('en-IN');
+            
+            html += `
+                <div class="feedback-card">
+                    <div class="feedback-header">
+                        <div>
+                            <div style="margin-bottom:5px;">${order.customer} → <strong>${order.product}</strong></div>
+                            <div class="feedback-order-id">Order ID: ${order.id}</div>
+                        </div>
+                        <div class="feedback-rating">${stars}</div>
+                    </div>
+                    <div class="feedback-customer">📍 ${order.size}L | Qty: ${order.qty} | Date: ${order.created_at ? new Date(order.created_at).toLocaleDateString('en-IN') : 'N/A'}</div>
+                    ${feedback.comments ? `<div class="feedback-comments">"${feedback.comments}"</div>` : ''}
+                    <div class="feedback-date">✓ Submitted: ${submitDate}</div>
+                </div>
+            `;
+        });
+        
+        container.innerHTML = html;
+    } catch (error) {
+        console.error('Error loading feedback:', error);
+        document.getElementById('feedbackContainer').innerHTML = '<div class="no-feedback">❌ Error loading feedback</div>';
+    }
+}
+
+function toggleDelivery(mode) {
+    const pendingBtn = document.getElementById('btnPending');
+    const deliveredBtn = document.getElementById('btnDelivered');
+    if (!pendingBtn || !deliveredBtn) return;
+
+    if (mode === 'pending') {
+        // show pending, make delivered inactive
+        pendingBtn.classList.add('active');
+        deliveredBtn.classList.remove('active');
+    } else {
+        // show delivered, make pending inactive
+        deliveredBtn.classList.add('active');
+        pendingBtn.classList.remove('active');
+    }
+
+    // TODO: add filtering of the orders table based on selection if required
+}
+
+// Price map and helpers
+const PRICE_MAP = {
+    'roto-mold': {
+        '2': { '300': 2200, '500': 3200, '750': 4700, '1000': 6000, '1500': 8800, '2000': 12000, '3000': 17000, '5000': 29000, '10000': 55000, '20000': 105000 },
+        '3': { '300': 2500, '500': 3700, '750': 5400, '1000': 7200, '1500': 10200, '2000': 13800, '3000': 19500, '5000': 33000, '10000': 65000, '20000': 125000 },
+        '4': { '300': 2900, '500': 4200, '750': 6200, '1000': 8800, '1500': 12500, '2000': 16800, '3000': 23500, '5000': 40000, '10000': 78000, '20000': 145000 },
+        '5': { '300': 3300, '500': 4900, '750': 7200, '1000': 10500, '1500': 15000, '2000': 19800, '3000': 28500, '5000': 48000, '10000': 92000, '20000': 165000 }
+    },
+    'blow-mold': {
+        '3': { '200': 1900, '300': 2300, '500': 3500, '750': 5000, '1000': 6800, '1500': 8500, '2000': 10500, '3000': 14500, '5000': 23000 },
+        '4': { '200': 2300, '300': 2800, '500': 4200, '750': 5800, '1000': 7800, '1500': 9800, '2000': 12000, '3000': 16500, '5000': 26000 }
+    },
+    'underground-tank': { '1000': 11500, '1500': 15000, '2000': 19500, '3000': 27000, '5000': 45000, '10000': 85000, '20000': 160000 },
+    'septic-tank': { '1000': 13000, '1500': 18000, '2000': 24000, '3000': 32000, '5000': 52000, '10000': 98000, '20000': 180000 },
+    'loft-tank': { '200': 1800, '300': 2300, '500': 3600, '750': 5000, '1000': 6500, '1500': 8500, '2000': 10500, '3000': 14500 },
+    'capsule-tank': { '500': 6500, '1000': 10000, '1500': 13000, '2000': 17500, '3000': 25000, '5000': 42000, '10000': 78000, '20000': 145000 }
+};
+
+function getPrice(product, layers, size) {
+    if (!product || !size) return 0;
+    if (product === 'roto-mold' || product === 'blow-mold') {
+        const layerKey = layers || '';
+        if (PRICE_MAP[product] && PRICE_MAP[product][layerKey] && PRICE_MAP[product][layerKey][size]) {
+            return PRICE_MAP[product][layerKey][size];
+        }
+    } else {
+        if (PRICE_MAP[product] && PRICE_MAP[product][size]) {
+            return PRICE_MAP[product][size];
+        }
+    }
+    return 0;
+}
+
+// show/hide layers and update prices
+const productEl = document.getElementById('product');
+const brandEl = document.getElementById('brand');
+const layersContainerEl = document.getElementById('layersContainer');
+const layersEl = document.getElementById('layers');
+const sizeEl = document.getElementById('size');
+const qtyEl = document.getElementById('quantity');
+const unitPriceEl = document.getElementById('unitPrice');
+const totalPriceEl = document.getElementById('totalPrice');
+
+function updateLayersAndPrice() {
+    const product = productEl.value;
+    layersEl.innerHTML = '<option value="">Select Layers</option>';
+    if (product === 'roto-mold') {
+        layersContainerEl.style.display = 'block';
+        layersEl.innerHTML += '<option value="2">2 Layers</option><option value="3">3 Layers</option><option value="4">4 Layers</option><option value="5">5 Layers</option>';
+    } else if (product === 'blow-mold') {
+        layersContainerEl.style.display = 'block';
+        layersEl.innerHTML += '<option value="3">3 Layers</option><option value="4">4 Layers</option>';
+    } else {
+        layersContainerEl.style.display = 'none';
+    }
+    updatePriceDisplay();
+}
+
+function updatePriceDisplay() {
+    const p = productEl.value;
+    const l = layersEl.value;
+    const s = sizeEl.value;
+    const q = parseInt(qtyEl.value,10) || 0;
+    const unit = getPrice(p,l,s);
+    unitPriceEl.value = unit ? unit.toLocaleString('en-IN') : '';
+    totalPriceEl.value = unit ? (unit * q).toLocaleString('en-IN') : '';
+}
+
+productEl.addEventListener('change', updateLayersAndPrice);
+brandEl.addEventListener('change', updatePriceDisplay);
+layersEl.addEventListener('change', updatePriceDisplay);
+sizeEl.addEventListener('change', updatePriceDisplay);
+qtyEl.addEventListener('input', updatePriceDisplay);
+
+// Handle form submission
+document.getElementById('productForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const product = document.getElementById('product').value;
+    const brand = document.getElementById('brand').value;
+    const layers = document.getElementById('layers').value || 'N/A';
+    const color = document.getElementById('color').value;
+    const size = document.getElementById('size').value;
+    const quantity = parseInt(document.getElementById('quantity').value,10) || 0;
+    const unit = getPrice(product, document.getElementById('layers').value, size) || 0;
+    const total = unit * quantity;
+    
+    if (product && brand && color && size && quantity) {
+        // Send to backend to persist
+        (async () => {
+            try {
+                const payload = {
+                    product,
+                    brand,
+                    layers,
+                    color,
+                    size,
+                    unit_price: unit,
+                    quantity
+                };
+
+                const resp = await fetch('/api/inventory/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const body = await resp.json();
+                if (resp.ok && body.success) {
+                    // reload from server to show persisted values
+                    await loadInventory();
+                    document.getElementById('productForm').reset();
+                    layersContainerEl.style.display = 'none';
+                    unitPriceEl.value = '';
+                    totalPriceEl.value = '';
+                    alert('Product added to stock (saved).');
+                } else {
+                    console.error('Failed to save inventory', body);
+                    alert('Failed to save product: ' + (body.error || 'Unknown error'));
+                }
+            } catch (err) {
+                console.error('Error saving inventory', err);
+                alert('Error saving product');
+            }
+        })();
+    }
+});
+
+// Load inventory from backend and render into table
+async function loadInventory() {
+    try {
+        const r = await fetch('/api/inventory');
+        if (!r.ok) throw new Error('Failed to fetch inventory');
+        const j = await r.json();
+        if (!j.success) throw new Error(j.error || 'No data');
+
+        const tbody = document.getElementById('stockTable');
+        tbody.innerHTML = '';
+        j.inventory.forEach(it => {
+            const total = (it.unit_price || 0) * (it.quantity || 0);
+            const tr = `
+                <tr>
+                    <td>${(it.product||'').replace('-', ' ').toUpperCase()}</td>
+                    <td>${(it.brand||'').replace('-', ' ').toUpperCase()}</td>
+                    <td>${(it.color||'').toUpperCase()}</td>
+                    <td>${it.layers || ''}</td>
+                    <td>${it.size ? it.size + 'L' : ''}</td>
+                    <td>${it.unit_price?Number(it.unit_price).toLocaleString('en-IN'):''}</td>
+                    <td>${total?Number(total).toLocaleString('en-IN'):''}</td>
+                    <td>${it.quantity || 0}</td>
+                </tr>
+            `;
+            tbody.innerHTML += tr;
+        });
+    } catch (e) {
+        console.error('loadInventory error', e);
+    }
+}
+
+// Ensure stock view loads inventory when shown
+const originalShowSection = showSection;
+function showSection(id){
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if(id === 'feedback') loadFeedback();
+    if(id === 'stock') loadInventory();
+}
+
+// Initial load for stock if section visible on page load
+if(document.getElementById('stock').classList.contains('active')){
+    loadInventory();
 }
 </script>
 

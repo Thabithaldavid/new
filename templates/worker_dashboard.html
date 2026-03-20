@@ -3,36 +3,333 @@
 <head>
 <title>Worker Dashboard</title>
 <link rel="stylesheet" href="/static/css/main.css">
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #87CEEB 0%, #FFB6C1 50%, #FFFFFF 100%);
+    color: #333;
+    position: relative;
+    overflow-x: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+
+.card {
+    position: relative;
+    z-index: 10;
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: -3px -3px 8px rgba(255,255,255,0.8), 3px 3px 8px rgba(100,100,100,0.3);
+    border-radius: 15px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.card:hover {
+    box-shadow: -5px -5px 15px rgba(255,255,255,0.9), 5px 5px 15px rgba(50,50,50,0.4), inset -2px -2px 5px rgba(255,255,255,0.6), inset 2px 2px 5px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+}
+</style>
 </head>
 <body>
+<div style="display:flex; min-height:100vh;">
+  <!-- Sidebar -->
+  <div class="sidebar" style="width:220px; background:rgba(20,30,80,0.85); color:white; display:flex; flex-direction:column; gap:15px; padding:25px 10px 10px 10px; box-shadow: 0 8px 32px rgba(0,0,0,0.18);">
+    <h2 style="color:white; text-align:center; margin-bottom:20px;">Worker Panel</h2>
+    <button type="button" class="sidebar-btn" onclick="showSection('stock')">📦 Stock</button>
+    <button type="button" class="sidebar-btn" onclick="showSection('order')">📝 Order Entry</button>
+    <button type="button" class="sidebar-btn" onclick="showSection('catalog')">📚 Catalog</button>
+  </div>
 
-<div class="card">
-<h2>Worker Order Entry</h2>
+  <!-- Main Content -->
+  <div style="flex:1; padding:30px;">
+    {% if low_stock_alerts and low_stock_alerts|length > 0 %}
+    <div class="card" style="background:#fff3cd; border-left:6px solid #ff9800; color:#856404; margin-bottom:18px;">
+        <h3 style="margin:0 0 10px 0; color:#856404;">⚠️ Low Stock Alert</h3>
+        <ul style="margin:0; padding-left:18px;">
+            {% for item in low_stock_alerts %}
+            <li style="margin-bottom:4px; font-size:15px;">
+                <strong>{{ item.product|upper }}</strong> ({{ item.size }}L) — <span style="color:#d9534f; font-weight:bold;">{{ item.quantity }}</span> left
+            </li>
+            {% endfor %}
+        </ul>
+        <div style="font-size:13px; color:#856404; margin-top:6px;">Please inform the owner to restock these items soon.</div>
+    </div>
+    {% endif %}
 
-<label>Worker Name</label>
-<input type="text" id="worker" value="Ravi" readonly>
+    <!-- Stock Section -->
 
-<label>Customer Name</label>
-<input type="text" id="customer" placeholder="Enter customer name">
+    <div id="stock" class="section" style="display:none;">
+      <div class="card">
+        <h2>Stock</h2>
+        <div id="stockTableContainer">
+          <div style="text-align:center; color:#888; font-size:15px; padding:18px;" id="stock-loading">Loading stock details...</div>
+        </div>
+      </div>
+    </div>
 
-<label>Product</label>
-<select id="product" onchange="calculateTotal()">
-  <option value="">Select</option>
-  <option value="Cement">Cement</option>
-  <option value="Bricks">Bricks</option>
-</select>
+    <!-- Order Entry Section -->
+    <div id="order" class="section" style="display:block;">
+      <div class="card">
+        <h2>Worker Order Entry</h2>
 
-<label>Quantity</label>
-<input type="number" id="qty" placeholder="Enter quantity" oninput="calculateTotal()">
+        <form id="orderForm" style="display:flex;flex-direction:column;gap:10px;max-width:760px;">
 
-<label>Total Cost (₹)</label>
-<input type="text" id="total" readonly>
+  <div style="display:flex;gap:10px;">
+    <div style="flex:1;">
+      <label>Worker Name</label>
+      <select id="worker" required style="width:100%;padding:8px;border-radius:4px;">
+        <option value="">Select Worker</option>
+        <option value="Ravi">Ravi</option>
+        <option value="Kumar">Kumar</option>
+        <option value="Suresh">Suresh</option>
+        <option value="Mani">Mani</option>
+      </select>
+    </div>
+    <div style="flex:1;">
+      <label>Order Date</label>
+      <input type="date" id="orderDate" required style="width:100%;padding:8px;border-radius:4px;">
+    </div>
+  </div>
 
-<button onclick="submitOrder()">Submit Order</button>
+  <div style="display:flex;gap:10px;">
+    <div style="flex:1;">
+      <label>Customer Name</label>
+      <input type="text" id="customer" placeholder="Enter customer name" style="padding:8px;border-radius:4px;">
+    </div>
+    <div style="flex:1;">
+      <label>Customer Email</label>
+      <input type="email" id="customer_email" placeholder="Enter customer email" style="padding:8px;border-radius:4px;">
+    </div>
+  </div>
 
-<div id="msg" class="success"></div>
-</div>
+  <label>Address</label>
+  <input type="text" id="address" placeholder="Enter address" style="padding:8px;border-radius:4px;">
+
+  <div style="display:flex;gap:10px;">
+    <div style="flex:1;">
+      <label>Contact</label>
+      <input type="tel" id="contact" placeholder="Enter contact number" maxlength="10" style="width:100%;padding:8px;border-radius:4px;">
+    </div>
+    <div style="flex:1;">
+      <label>Product</label>
+      <select id="product" required style="width:100%;padding:8px;border-radius:4px;">
+        <option value="">Select Product</option>
+        <option value="blow-mold">Blow Mold</option>
+        <option value="roto-mold">Roto Mold</option>
+        <option value="underground-tank">Underground Tank</option>
+        <option value="septic-tank">Septic Tank</option>
+        <option value="loft-tank">Loft Tank</option>
+        <option value="capsule-tank">Capsule Tank</option>
+      </select>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px;">
+    <div style="flex:1;">
+      <label>Brand</label>
+      <select id="brand" required style="width:100%;padding:8px;border-radius:4px;">
+        <option value="">Select Brand</option>
+        <option value="leo-plast">Leo Plast</option>
+        <option value="water-tank">Water Tank</option>
+        <option value="aqua">Aqua</option>
+        <option value="avatar">Avatar</option>
+        <option value="kaverri">Kaverri</option>
+        <option value="supreme">Supreme</option>
+        <option value="spider">Spider</option>
+        <option value="ocean">Ocean</option>
+        <option value="alwin">Alwin</option>
+      </select>
+    </div>
+
+    <div style="flex:1;" id="layersContainer" hidden>
+      <label>Layers</label>
+      <select id="layers" style="width:100%;padding:8px;border-radius:4px;">
+        <option value="">Select Layers</option>
+      </select>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px;">
+    <div style="flex:1;">
+      <label>Colour</label>
+      <select id="color" required style="width:100%;padding:8px;border-radius:4px;">
+        <option value="">Select Colour</option>
+        <option value="black">Black</option>
+        <option value="blue">Blue</option>
+        <option value="white">White</option>
+        <option value="yellow">Yellow</option>
+        <option value="green">Green</option>
+      </select>
+    </div>
+    <div style="flex:1;">
+      <label>Size (Litres)</label>
+      <select id="size" required style="width:100%;padding:8px;border-radius:4px;">
+        <option value="">Select Size</option>
+        <option value="300">300L</option>
+        <option value="500">500L</option>
+        <option value="750">750L</option>
+        <option value="1000">1000L</option>
+        <option value="1500">1500L</option>
+        <option value="2000">2000L</option>
+        <option value="3000">3000L</option>
+        <option value="5000">5000L</option>
+        <option value="10000">10000L</option>
+        <option value="20000">20000L</option>
+      </select>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px;">
+    <div style="flex:1;">
+      <label>Quantity</label>
+      <input type="number" id="qty" required min="1" value="1" style="width:100%;padding:8px;border-radius:4px;">
+    </div>
+    <div style="flex:1; display:flex; align-items:flex-end;">
+      <button type="submit" style="padding:10px 16px;background:#1e3c72;color:#fff;border:none;border-radius:6px;cursor:pointer;">Submit Order</button>
+    </div>
+  </div>
+  
+  <div style="display:flex;gap:10px;margin-top:10px;">
+    <div style="flex:1;">
+      <label>Unit Price (₹)</label>
+      <input type="text" id="unitPrice" readonly style="width:100%;padding:8px;border-radius:4px;background:#f8f8f8;">
+    </div>
+    <div style="flex:1;">
+      <label>Total Price (₹)</label>
+      <input type="text" id="totalPrice" readonly style="width:100%;padding:8px;border-radius:4px;background:#f8f8f8;">
+    </div>
+  </div>
+
+  <div id="msg" class="success" style="margin-top:8px;color:green;"></div>
+</form>
+
 
 <script src="/static/js/worker.js"></script>
+<script>
+// Fetch and display stock details
+function fetchStock() {
+  const container = document.getElementById('stockTableContainer');
+  const loading = document.getElementById('stock-loading');
+  if (loading) loading.style.display = 'block';
+  fetch('/worker/get_inventory')
+    .then(res => res.json())
+    .then(data => {
+      if (!data.success) {
+        container.innerHTML = '<div style="color:red;">Failed to load stock details.</div>';
+        return;
+      }
+      if (data.inventory.length === 0) {
+        container.innerHTML = '<div style="color:#888;">No stock data available.</div>';
+        return;
+      }
+      let html = '<table style="width:100%;border-collapse:collapse;font-size:15px;">';
+      html += '<thead><tr style="background:#f5f6fa;color:#173f6b;font-weight:700;"><th style="padding:8px 6px;border-bottom:2px solid #e0e0e0;">Product</th><th style="padding:8px 6px;border-bottom:2px solid #e0e0e0;">Brand</th><th style="padding:8px 6px;border-bottom:2px solid #e0e0e0;">Size (L)</th><th style="padding:8px 6px;border-bottom:2px solid #e0e0e0;">Colour</th><th style="padding:8px 6px;border-bottom:2px solid #e0e0e0;">Quantity</th></tr></thead>';
+      html += '<tbody>';
+      for (const item of data.inventory) {
+        html += `<tr><td style="padding:7px 6px;border-bottom:1px solid #eee;">${item.product ? item.product.toUpperCase() : '-'}</td><td style="padding:7px 6px;border-bottom:1px solid #eee;">${item.brand || '-'}</td><td style="padding:7px 6px;border-bottom:1px solid #eee;">${item.size || '-'}</td><td style="padding:7px 6px;border-bottom:1px solid #eee;">${item.color || '-'}</td><td style="padding:7px 6px;border-bottom:1px solid #eee;">${item.quantity}</td></tr>`;
+      }
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    })
+    .catch(() => {
+      container.innerHTML = '<div style="color:red;">Error loading stock details.</div>';
+    });
+}
+
+// Show section and fetch stock if needed
+const origShowSection = window.showSection;
+window.showSection = function(section) {
+  document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+  document.getElementById(section).style.display = 'block';
+  if (section === 'stock') fetchStock();
+}
+</script>
+
+<script>
+// Price map and helpers (same pricing as owner)
+const PRICE_MAP = {
+    'roto-mold': {
+        '2': { '300': 2200, '500': 3200, '750': 4700, '1000': 6000, '1500': 8800, '2000': 12000, '3000': 17000, '5000': 29000, '10000': 55000, '20000': 105000 },
+        '3': { '300': 2500, '500': 3700, '750': 5400, '1000': 7200, '1500': 10200, '2000': 13800, '3000': 19500, '5000': 33000, '10000': 65000, '20000': 125000 },
+        '4': { '300': 2900, '500': 4200, '750': 6200, '1000': 8800, '1500': 12500, '2000': 16800, '3000': 23500, '5000': 40000, '10000': 78000, '20000': 145000 },
+        '5': { '300': 3300, '500': 4900, '750': 7200, '1000': 10500, '1500': 15000, '2000': 19800, '3000': 28500, '5000': 48000, '10000': 92000, '20000': 165000 }
+    },
+    'blow-mold': {
+        '3': { '200': 1900, '300': 2300, '500': 3500, '750': 5000, '1000': 6800, '1500': 8500, '2000': 10500, '3000': 14500, '5000': 23000 },
+        '4': { '200': 2300, '300': 2800, '500': 4200, '750': 5800, '1000': 7800, '1500': 9800, '2000': 12000, '3000': 16500, '5000': 26000 }
+    },
+    'underground-tank': { '1000': 11500, '1500': 15000, '2000': 19500, '3000': 27000, '5000': 45000, '10000': 85000, '20000': 160000 },
+    'septic-tank': { '1000': 13000, '1500': 18000, '2000': 24000, '3000': 32000, '5000': 52000, '10000': 98000, '20000': 180000 },
+    'loft-tank': { '200': 1800, '300': 2300, '500': 3600, '750': 5000, '1000': 6500, '1500': 8500, '2000': 10500, '3000': 14500 },
+    'capsule-tank': { '500': 6500, '1000': 10000, '1500': 13000, '2000': 17500, '3000': 25000, '5000': 42000, '10000': 78000, '20000': 145000 }
+};
+
+function getPrice(product, layers, size) {
+    if (!product || !size) return 0;
+    if (product === 'roto-mold' || product === 'blow-mold') {
+        const layerKey = layers || '';
+        if (PRICE_MAP[product] && PRICE_MAP[product][layerKey] && PRICE_MAP[product][layerKey][size]) {
+            return PRICE_MAP[product][layerKey][size];
+        }
+    } else {
+        if (PRICE_MAP[product] && PRICE_MAP[product][size]) {
+            return PRICE_MAP[product][size];
+        }
+    }
+    return 0;
+}
+
+// Show/hide layers and update price display
+const productEl = document.getElementById('product');
+const brandEl = document.getElementById('brand');
+const layersContainer = document.getElementById('layersContainer');
+const layersSelect = document.getElementById('layers');
+const sizeEl = document.getElementById('size');
+const qtyEl = document.getElementById('qty');
+const unitPriceEl = document.getElementById('unitPrice');
+const totalPriceEl = document.getElementById('totalPrice');
+
+function updateLayersAndPrice_worker() {
+  const p = productEl.value;
+  layersSelect.innerHTML = '<option value="">Select Layers</option>';
+  if (p === 'roto-mold') {
+    layersContainer.hidden = false;
+    layersSelect.innerHTML += '<option value="2">2 Layers</option><option value="3">3 Layers</option><option value="4">4 Layers</option><option value="5">5 Layers</option>';
+  } else if (p === 'blow-mold') {
+    layersContainer.hidden = false;
+    layersSelect.innerHTML += '<option value="3">3 Layers</option><option value="4">4 Layers</option>';
+  } else {
+    layersContainer.hidden = true;
+  }
+  updatePrice_worker();
+}
+
+function updatePrice_worker() {
+  const p = productEl.value;
+  const l = layersSelect.value;
+  const s = sizeEl.value;
+  const q = parseInt(qtyEl.value,10) || 0;
+  const unit = getPrice(p,l,s);
+  unitPriceEl.value = unit ? unit.toLocaleString('en-IN') : '';
+  totalPriceEl.value = unit ? (unit * q).toLocaleString('en-IN') : '';
+}
+
+productEl.addEventListener('change', updateLayersAndPrice_worker);
+brandEl.addEventListener('change', updatePrice_worker);
+layersSelect.addEventListener('change', updatePrice_worker);
+sizeEl.addEventListener('change', updatePrice_worker);
+qtyEl.addEventListener('input', updatePrice_worker);
+
+// Handle form submission: send to backend and notify owner via email
+document.getElementById('orderForm').addEventListener('submit', async function(e){
+  e.preventDefault();
+  await submitOrder();
+  // small UI reset handled in submitOrder
+});
+</script>
+
 </body>
 </html>

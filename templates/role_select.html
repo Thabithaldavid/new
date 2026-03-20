@@ -3,6 +3,17 @@
 <head>
 <title>New Marketing</title>
 <link rel="stylesheet" href="/static/css/main.css">
+<style>
+  .buttons-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  .btn {
+    padding: 10px;
+    font-size: 16px;
+  }
+</style>
 </head>
 <body class="center">
 
@@ -10,9 +21,11 @@
   <h1>Welcome to <span>New Marketing</span></h1>
   <p>Order & Stock Management System</p>
 
-  <a href="/login/owner"><button class="btn">Owner Login</button></a>
-  <a href="/login/worker"><button class="btn">Worker Login</button></a>
-  <a href="/login/other"><button class="btn">Others</button></a>
+  <div class="buttons-container">
+    <a href="/login/owner"><button class="btn">👤 Owner Login</button></a>
+    <a href="/login/worker"><button class="btn">👷 Worker Login</button></a>
+    <a href="/login/customer"><button class="btn">🛒 Customer Login</button></a>
+  </div>
 </div>
 
 </body>
