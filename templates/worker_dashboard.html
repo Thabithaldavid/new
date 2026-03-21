@@ -4,18 +4,37 @@
 <title>Worker Dashboard</title>
 <link rel="stylesheet" href="/static/css/main.css">
 <style>
+  .main-content-worker {
+    flex: 1;
+    padding: 10px 30px 30px 30px;
+    margin-left: 220px;
+  }
+  .card {
+    margin-top: 10px !important;
+    margin-bottom: 18px;
+  }
+  .sidebar {
+    position: fixed !important;
+    left: 0; top: 0; bottom: 0;
+    height: 100vh !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .sidebar button.sidebar-btn { margin-bottom: 10px; }
+  .sidebar .logout-btn { margin-top: auto; background: #ff6b6b; color: white; border: none; border-radius: 8px; padding: 12px; font-size: 15px; cursor: pointer; }
+  .sidebar .logout-btn:hover { background: #ff5252; }
 body {
-    margin: 0;
-    font-family: 'Segoe UI', sans-serif;
-    background: linear-gradient(135deg, #87CEEB 0%, #FFB6C1 50%, #FFFFFF 100%);
-    color: #333;
-    position: relative;
-    overflow-x: hidden;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    padding: 20px;
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: #fff !important;
+  color: #333;
+  position: relative;
+  overflow-x: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
 
 .card {
     position: relative;
@@ -36,32 +55,36 @@ body {
 <body>
 <div style="display:flex; min-height:100vh;">
   <!-- Sidebar -->
-  <div class="sidebar" style="width:220px; background:rgba(20,30,80,0.85); color:white; display:flex; flex-direction:column; gap:15px; padding:25px 10px 10px 10px; box-shadow: 0 8px 32px rgba(0,0,0,0.18);">
+  <div class="sidebar" style="width:220px; background:rgba(20,30,80,0.85); color:white; gap:15px; padding:25px 10px 10px 10px; box-shadow: 0 8px 32px rgba(0,0,0,0.18);">
     <h2 style="color:white; text-align:center; margin-bottom:20px;">Worker Panel</h2>
     <button type="button" class="sidebar-btn" onclick="showSection('stock')">📦 Stock</button>
     <button type="button" class="sidebar-btn" onclick="showSection('order')">📝 Order Entry</button>
-    <button type="button" class="sidebar-btn" onclick="showSection('catalog')">📚 Catalog</button>
+    <button class="logout-btn" onclick="logout()">🚪 Logout</button>
   </div>
 
   <!-- Main Content -->
-  <div style="flex:1; padding:30px;">
-    {% if low_stock_alerts and low_stock_alerts|length > 0 %}
-    <div class="card" style="background:#fff3cd; border-left:6px solid #ff9800; color:#856404; margin-bottom:18px;">
-        <h3 style="margin:0 0 10px 0; color:#856404;">⚠️ Low Stock Alert</h3>
-        <ul style="margin:0; padding-left:18px;">
-            {% for item in low_stock_alerts %}
-            <li style="margin-bottom:4px; font-size:15px;">
-                <strong>{{ item.product|upper }}</strong> ({{ item.size }}L) — <span style="color:#d9534f; font-weight:bold;">{{ item.quantity }}</span> left
-            </li>
-            {% endfor %}
-        </ul>
-        <div style="font-size:13px; color:#856404; margin-top:6px;">Please inform the owner to restock these items soon.</div>
-    </div>
-    {% endif %}
-
-    <!-- Stock Section -->
-
+  <div class="main-content-worker">
+    </body>
+    <script>
+    function logout() {
+      fetch('/api/logout', { method: 'POST', credentials: 'include' })
+        .then(() => window.location.href = '/login/worker');
+    }
+    </script>
     <div id="stock" class="section" style="display:none;">
+      {% if low_stock_alerts and low_stock_alerts|length > 0 %}
+      <div class="card" style="background:#fff3cd; border-left:6px solid #ff9800; color:#856404; margin-bottom:18px;">
+          <h3 style="margin:0 0 10px 0; color:#856404;">⚠️ Low Stock Alert</h3>
+          <ul style="margin:0; padding-left:18px;">
+              {% for item in low_stock_alerts %}
+              <li style="margin-bottom:4px; font-size:15px;">
+                  <strong>{{ item.product|upper }}</strong> ({{ item.size }}L) — <span style="color:#d9534f; font-weight:bold;">{{ item.quantity }}</span> left
+              </li>
+              {% endfor %}
+          </ul>
+          <div style="font-size:13px; color:#856404; margin-top:6px;">Please inform the owner to restock these items soon.</div>
+      </div>
+      {% endif %}
       <div class="card">
         <h2>Stock</h2>
         <div id="stockTableContainer">
@@ -75,76 +98,61 @@ body {
       <div class="card">
         <h2>Worker Order Entry</h2>
 
-        <form id="orderForm" style="display:flex;flex-direction:column;gap:10px;max-width:760px;">
+        <form id="orderForm" style="display:flex;flex-direction:row;flex-wrap:wrap;gap:18px;max-width:1200px;align-items:flex-end;">
 
-  <div style="display:flex;gap:10px;">
-    <div style="flex:1;">
-      <label>Worker Name</label>
-      <select id="worker" required style="width:100%;padding:8px;border-radius:4px;">
-        <option value="">Select Worker</option>
-        <option value="Ravi">Ravi</option>
-        <option value="Kumar">Kumar</option>
-        <option value="Suresh">Suresh</option>
-        <option value="Mani">Mani</option>
-      </select>
-    </div>
-    <div style="flex:1;">
-      <label>Order Date</label>
-      <input type="date" id="orderDate" required style="width:100%;padding:8px;border-radius:4px;">
-    </div>
+
+  <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:8px;">
+    <label>Worker Name</label>
+    <select id="worker" required style="width:100%;padding:8px;border-radius:4px;">
+      <option value="">Select Worker</option>
+      <option value="Ravi">Ravi</option>
+      <option value="Kumar">Kumar</option>
+      <option value="Suresh">Suresh</option>
+      <option value="Mani">Mani</option>
+    </select>
+    <label>Order Date</label>
+    <input type="date" id="orderDate" required style="width:100%;padding:8px;border-radius:4px;">
   </div>
 
-  <div style="display:flex;gap:10px;">
-    <div style="flex:1;">
-      <label>Customer Name</label>
-      <input type="text" id="customer" placeholder="Enter customer name" style="padding:8px;border-radius:4px;">
-    </div>
-    <div style="flex:1;">
-      <label>Customer Email</label>
-      <input type="email" id="customer_email" placeholder="Enter customer email" style="padding:8px;border-radius:4px;">
-    </div>
+  <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:8px;">
+    <label>Customer Name</label>
+    <input type="text" id="customer" placeholder="Enter customer name" style="padding:8px;border-radius:4px;">
+    <label>Customer Email</label>
+    <input type="email" id="customer_email" placeholder="Enter customer email" style="padding:8px;border-radius:4px;">
   </div>
 
-  <label>Address</label>
-  <input type="text" id="address" placeholder="Enter address" style="padding:8px;border-radius:4px;">
-
-  <div style="display:flex;gap:10px;">
-    <div style="flex:1;">
-      <label>Contact</label>
-      <input type="tel" id="contact" placeholder="Enter contact number" maxlength="10" style="width:100%;padding:8px;border-radius:4px;">
-    </div>
-    <div style="flex:1;">
-      <label>Product</label>
-      <select id="product" required style="width:100%;padding:8px;border-radius:4px;">
-        <option value="">Select Product</option>
-        <option value="blow-mold">Blow Mold</option>
-        <option value="roto-mold">Roto Mold</option>
-        <option value="underground-tank">Underground Tank</option>
-        <option value="septic-tank">Septic Tank</option>
-        <option value="loft-tank">Loft Tank</option>
-        <option value="capsule-tank">Capsule Tank</option>
-      </select>
-    </div>
+  <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:8px;">
+    <label>Address</label>
+    <input type="text" id="address" placeholder="Enter address" style="padding:8px;border-radius:4px;">
+    <label>Contact</label>
+    <input type="tel" id="contact" placeholder="Enter contact number" maxlength="10" style="width:100%;padding:8px;border-radius:4px;">
   </div>
 
-  <div style="display:flex;gap:10px;">
-    <div style="flex:1;">
-      <label>Brand</label>
-      <select id="brand" required style="width:100%;padding:8px;border-radius:4px;">
-        <option value="">Select Brand</option>
-        <option value="leo-plast">Leo Plast</option>
-        <option value="water-tank">Water Tank</option>
-        <option value="aqua">Aqua</option>
-        <option value="avatar">Avatar</option>
-        <option value="kaverri">Kaverri</option>
-        <option value="supreme">Supreme</option>
-        <option value="spider">Spider</option>
-        <option value="ocean">Ocean</option>
-        <option value="alwin">Alwin</option>
-      </select>
-    </div>
-
-    <div style="flex:1;" id="layersContainer" hidden>
+  <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:8px;">
+    <label>Product</label>
+    <select id="product" required style="width:100%;padding:8px;border-radius:4px;">
+      <option value="">Select Product</option>
+      <option value="blow-mold">Blow Mold</option>
+      <option value="roto-mold">Roto Mold</option>
+      <option value="underground-tank">Underground Tank</option>
+      <option value="septic-tank">Septic Tank</option>
+      <option value="loft-tank">Loft Tank</option>
+      <option value="capsule-tank">Capsule Tank</option>
+    </select>
+    <label>Brand</label>
+    <select id="brand" required style="width:100%;padding:8px;border-radius:4px;">
+      <option value="">Select Brand</option>
+      <option value="leo-plast">Leo Plast</option>
+      <option value="water-tank">Water Tank</option>
+      <option value="aqua">Aqua</option>
+      <option value="avatar">Avatar</option>
+      <option value="kaverri">Kaverri</option>
+      <option value="supreme">Supreme</option>
+      <option value="spider">Spider</option>
+      <option value="ocean">Ocean</option>
+      <option value="alwin">Alwin</option>
+    </select>
+    <div style="margin-top:8px;" id="layersContainer" hidden>
       <label>Layers</label>
       <select id="layers" style="width:100%;padding:8px;border-radius:4px;">
         <option value="">Select Layers</option>
@@ -152,58 +160,42 @@ body {
     </div>
   </div>
 
-  <div style="display:flex;gap:10px;">
-    <div style="flex:1;">
-      <label>Colour</label>
-      <select id="color" required style="width:100%;padding:8px;border-radius:4px;">
-        <option value="">Select Colour</option>
-        <option value="black">Black</option>
-        <option value="blue">Blue</option>
-        <option value="white">White</option>
-        <option value="yellow">Yellow</option>
-        <option value="green">Green</option>
-      </select>
-    </div>
-    <div style="flex:1;">
-      <label>Size (Litres)</label>
-      <select id="size" required style="width:100%;padding:8px;border-radius:4px;">
-        <option value="">Select Size</option>
-        <option value="300">300L</option>
-        <option value="500">500L</option>
-        <option value="750">750L</option>
-        <option value="1000">1000L</option>
-        <option value="1500">1500L</option>
-        <option value="2000">2000L</option>
-        <option value="3000">3000L</option>
-        <option value="5000">5000L</option>
-        <option value="10000">10000L</option>
-        <option value="20000">20000L</option>
-      </select>
-    </div>
+  <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:8px;">
+    <label>Colour</label>
+    <select id="color" required style="width:100%;padding:8px;border-radius:4px;">
+      <option value="">Select Colour</option>
+      <option value="black">Black</option>
+      <option value="blue">Blue</option>
+      <option value="white">White</option>
+      <option value="yellow">Yellow</option>
+      <option value="green">Green</option>
+    </select>
+    <label>Size (Litres)</label>
+    <select id="size" required style="width:100%;padding:8px;border-radius:4px;">
+      <option value="">Select Size</option>
+      <option value="300">300L</option>
+      <option value="500">500L</option>
+      <option value="750">750L</option>
+      <option value="1000">1000L</option>
+      <option value="1500">1500L</option>
+      <option value="2000">2000L</option>
+      <option value="3000">3000L</option>
+      <option value="5000">5000L</option>
+      <option value="10000">10000L</option>
+      <option value="20000">20000L</option>
+    </select>
   </div>
 
-  <div style="display:flex;gap:10px;">
-    <div style="flex:1;">
-      <label>Quantity</label>
-      <input type="number" id="qty" required min="1" value="1" style="width:100%;padding:8px;border-radius:4px;">
-    </div>
-    <div style="flex:1; display:flex; align-items:flex-end;">
-      <button type="submit" style="padding:10px 16px;background:#1e3c72;color:#fff;border:none;border-radius:6px;cursor:pointer;">Submit Order</button>
-    </div>
+  <div style="flex:1; min-width:180px; display:flex; flex-direction:column; gap:8px;">
+    <label>Quantity</label>
+    <input type="number" id="qty" required min="1" value="1" style="width:100%;padding:8px;border-radius:4px;">
+    <label>Unit Price (₹)</label>
+    <input type="text" id="unitPrice" readonly style="width:100%;padding:8px;border-radius:4px;background:#f8f8f8;">
+    <label>Total Price (₹)</label>
+    <input type="text" id="totalPrice" readonly style="width:100%;padding:8px;border-radius:4px;background:#f8f8f8;">
+    <button type="submit" style="margin-top:12px;padding:10px 16px;background:#1e3c72;color:#fff;border:none;border-radius:6px;cursor:pointer;">Submit Order</button>
+    <div id="msg" class="success" style="margin-top:8px;color:green;"></div>
   </div>
-  
-  <div style="display:flex;gap:10px;margin-top:10px;">
-    <div style="flex:1;">
-      <label>Unit Price (₹)</label>
-      <input type="text" id="unitPrice" readonly style="width:100%;padding:8px;border-radius:4px;background:#f8f8f8;">
-    </div>
-    <div style="flex:1;">
-      <label>Total Price (₹)</label>
-      <input type="text" id="totalPrice" readonly style="width:100%;padding:8px;border-radius:4px;background:#f8f8f8;">
-    </div>
-  </div>
-
-  <div id="msg" class="success" style="margin-top:8px;color:green;"></div>
 </form>
 
 
@@ -226,10 +218,17 @@ function fetchStock() {
         return;
       }
       let html = '<table style="width:100%;border-collapse:collapse;font-size:15px;">';
-      html += '<thead><tr style="background:#f5f6fa;color:#173f6b;font-weight:700;"><th style="padding:8px 6px;border-bottom:2px solid #e0e0e0;">Product</th><th style="padding:8px 6px;border-bottom:2px solid #e0e0e0;">Brand</th><th style="padding:8px 6px;border-bottom:2px solid #e0e0e0;">Size (L)</th><th style="padding:8px 6px;border-bottom:2px solid #e0e0e0;">Colour</th><th style="padding:8px 6px;border-bottom:2px solid #e0e0e0;">Quantity</th></tr></thead>';
+      html += '<thead><tr style="background:#f5f6fa;color:#173f6b;font-weight:700;"><th style="padding:8px 6px;border-bottom:2px solid #e0e0e0;">Product</th><th style="padding:8px 6px;border-bottom:2px solid #e0e0e0;">Brand</th><th style="padding:8px 6px;border-bottom:2px solid #e0e0e0;">Size (L)</th><th style="padding:8px 6px;border-bottom:2px solid #e0e0e0;">Colour</th><th style="padding:8px 6px;border-bottom:2px solid #e0e0e0;">Layers</th><th style="padding:8px 6px;border-bottom:2px solid #e0e0e0;">Quantity</th></tr></thead>';
       html += '<tbody>';
       for (const item of data.inventory) {
-        html += `<tr><td style="padding:7px 6px;border-bottom:1px solid #eee;">${item.product ? item.product.toUpperCase() : '-'}</td><td style="padding:7px 6px;border-bottom:1px solid #eee;">${item.brand || '-'}</td><td style="padding:7px 6px;border-bottom:1px solid #eee;">${item.size || '-'}</td><td style="padding:7px 6px;border-bottom:1px solid #eee;">${item.color || '-'}</td><td style="padding:7px 6px;border-bottom:1px solid #eee;">${item.quantity}</td></tr>`;
+        html += `<tr>
+          <td style="padding:7px 6px;border-bottom:1px solid #eee;">${item.product ? item.product.toUpperCase() : '-'}</td>
+          <td style="padding:7px 6px;border-bottom:1px solid #eee;">${item.brand || '-'}</td>
+          <td style="padding:7px 6px;border-bottom:1px solid #eee;">${item.size || '-'}</td>
+          <td style="padding:7px 6px;border-bottom:1px solid #eee;">${item.color || '-'}</td>
+          <td style="padding:7px 6px;border-bottom:1px solid #eee;">${item.layers || '-'}</td>
+          <td style="padding:7px 6px;border-bottom:1px solid #eee;">${item.quantity}</td>
+        </tr>`;
       }
       html += '</tbody></table>';
       container.innerHTML = html;

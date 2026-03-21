@@ -124,7 +124,7 @@ def worker_dashboard():
         return redirect("/login/worker")
 
     # Low stock alert logic
-    LOW_STOCK_THRESHOLD = 10
+    LOW_STOCK_THRESHOLD = 20
     inventory = list(inventory_collection.find({}))
     low_stock_alerts = [
         {
@@ -152,7 +152,7 @@ def owner_dashboard():
     pending = orders_collection.count_documents({"status": "Pending"})
 
     # Low stock alert logic
-    LOW_STOCK_THRESHOLD = 10
+    LOW_STOCK_THRESHOLD = 20
     inventory = list(inventory_collection.find({}))
     low_stock_alerts = [
         {
@@ -194,9 +194,9 @@ def worker_get_inventory():
             "brand": item.get("brand", "-"),
             "size": item.get("size"),
             "color": item.get("color", "-"),
-            "quantity": item.get("quantity", 0)
+            "layers": item.get("layers", "-"),
+            "quantity": item.get("quantity", 20)
         })
-
     return jsonify(success=True, inventory=items)
 
 
@@ -231,8 +231,20 @@ def save_order():
 
     print("Inventory check passed")
     result = orders_collection.insert_one(data)
+
     print("Order inserted into DB")
     order_id = str(result.inserted_id)
+
+    # Auto-create customer user if not exists
+    customer_name = data.get('customer')
+    if customer_name:
+        existing_customer = users_collection.find_one({"username": customer_name, "role": "customer"})
+        if not existing_customer:
+            users_collection.insert_one({
+                "username": customer_name,
+                "password": "1234",
+                "role": "customer"
+            })
 
     # reduce stock
     inventory_collection.update_one(
@@ -252,9 +264,13 @@ def save_order():
             )
             msg.body = f"""
 New Order Submitted
+
 Order ID : {order_id}
+Worker : {data.get('worker')}
 Customer : {data.get('customer')}
 Product : {data.get('product')}
+Brand : {data.get('brand')}
+Colour : {data.get('color')}
 Size : {data.get('size')}
 Quantity : {qty}
 Total Price : ₹{data.get('totalPrice')}
@@ -279,6 +295,8 @@ Hello {data.get('customer')},
 Your order has been successfully placed.
 Order ID : {order_id}
 Product : {data.get('product')}
+Brand : {data.get('brand')}
+Colour : {data.get('color')}
 Size : {data.get('size')}
 Quantity : {qty}
 Estimated Delivery : {estimated_delivery.strftime('%Y-%m-%d')}
@@ -296,6 +314,18 @@ Thank you for your order.
 
 
 # ---------------- Get Orders ----------------
+@app.route("/customer/get_orders")
+def customer_get_orders():
+    if session.get("role") != "customer":
+        return jsonify({"error": "Unauthorized"}), 401
+    username = session.get("username")
+    docs = list(orders_collection.find({"customer": username}))
+    orders = []
+    for d in docs:
+        item = {k: v for k, v in d.items() if k != "_id"}
+        item["id"] = str(d["_id"])
+        orders.append(item)
+    return jsonify(success=True, orders=orders)
 
 @app.route("/owner/get_orders")
 def get_orders():
@@ -313,6 +343,37 @@ def get_orders():
 
     return jsonify(orders)
 
+
+
+# ---------------- Feedback Submission ----------------
+from datetime import datetime
+
+@app.route("/api/feedback/submit", methods=["POST"])
+def submit_feedback():
+    if session.get("role") != "customer":
+        return jsonify(success=False, error="Unauthorized"), 401
+    data = request.get_json()
+    order_id = data.get("order_id")
+    rating = data.get("rating")
+    comments = data.get("comments", "")
+    if not order_id or not rating:
+        return jsonify(success=False, error="Missing order_id or rating"), 400
+    try:
+        feedback = {
+            "rating": int(rating),
+            "comments": comments,
+            "submitted_at": datetime.now()
+        }
+        result = orders_collection.update_one(
+            {"_id": ObjectId(order_id)},
+            {"$set": {"feedback": feedback}}
+        )
+        if result.modified_count == 1:
+            return jsonify(success=True)
+        else:
+            return jsonify(success=False, error="Order not found or feedback not saved")
+    except Exception as e:
+        return jsonify(success=False, error=str(e)), 500
 
 # ---------------- Update Status ----------------
 
